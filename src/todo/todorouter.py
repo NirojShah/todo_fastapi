@@ -25,3 +25,15 @@ async def create_todo(
     payload: TodoCreate, database: DatabaseDep
 ) -> TodoResponse:
     return await todoservice.create_todo(database, payload)
+
+
+@router.get("/{todo_id}", response_model=TodoResponse)
+async def read_todo(
+    todo_id: TodoId, database: DatabaseDep
+) -> TodoResponse:
+    todo = await todoservice.get_todo(database, todo_id)
+    if todo is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found"
+        )
+    return todo
