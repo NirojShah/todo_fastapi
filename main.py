@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 import uvicorn
-from src.database import lifespan
+from src.model.database import lifespan
 
 app = FastAPI(lifespan=lifespan)
 
