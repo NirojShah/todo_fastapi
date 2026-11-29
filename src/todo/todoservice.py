@@ -25,3 +25,12 @@ async def get_todo(
     database: AsyncDatabase, todo_id: str
 ) -> dict[str, Any] | None:
     return await todorepository.get_todo(database, ObjectId(todo_id))
+
+
+async def update_todo(
+    database: AsyncDatabase, todo_id: str, payload: TodoUpdate
+) -> dict[str, Any] | None:
+    changes = payload.model_dump(mode="json", exclude_unset=True)
+    return await todorepository.update_todo(
+        database, ObjectId(todo_id), changes
+    )
