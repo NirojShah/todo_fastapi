@@ -19,3 +19,9 @@ async def create_todo(
     todo["user_id"] = ObjectId(payload.user_id)
     todo["created_at"] = datetime.now(timezone.utc)
     return await todorepository.create_todo(database, todo)
+
+
+async def get_todo(
+    database: AsyncDatabase, todo_id: str
+) -> dict[str, Any] | None:
+    return await todorepository.get_todo(database, ObjectId(todo_id))
