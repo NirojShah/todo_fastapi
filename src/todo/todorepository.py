@@ -30,3 +30,8 @@ async def update_todo(
     if result.matched_count == 0:
         return None
     return await database["todos"].find_one({"_id": todo_id})
+
+
+async def delete_todo(database: AsyncDatabase, todo_id: ObjectId) -> bool:
+    result = await database["todos"].delete_one({"_id": todo_id})
+    return result.deleted_count == 1
