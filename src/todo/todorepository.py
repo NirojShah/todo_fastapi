@@ -12,3 +12,10 @@ async def get_todo(
     database: AsyncDatabase, todo_id: ObjectId
 ) -> dict[str, Any] | None:
     return await database["todos"].find_one({"_id": todo_id})
+
+
+async def create_todo(
+    database: AsyncDatabase, todo: dict[str, Any]
+) -> dict[str, Any]:
+    result = await database["todos"].insert_one(todo)
+    return {"_id": result.inserted_id, **todo}
