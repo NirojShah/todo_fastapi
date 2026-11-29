@@ -37,3 +37,20 @@ async def read_todo(
             status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found"
         )
     return todo
+
+
+@router.patch("/{todo_id}", response_model=TodoResponse)
+async def update_todo(
+    todo_id: TodoId, payload: TodoUpdate, database: DatabaseDep
+) -> TodoResponse:
+    if not payload.model_fields_set:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="At least one field must be provided",
+        )
+    todo = await todoservice.update_todo(database, todo_id, payload)
+    if todo is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found"
+        )
+    return todo
