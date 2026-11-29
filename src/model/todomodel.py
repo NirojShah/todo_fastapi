@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Optional
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from src.model import PyObjectId
 
 class TodoStatus(str, Enum):
@@ -13,12 +13,19 @@ class TodoCreate(BaseModel):
     title: str = Field(..., min_length=1, max_length=100)
     description: Optional[str] = Field(None, max_length=500)
     status: TodoStatus = TodoStatus.PENDING
-    user_id: str
+    user_id: str = Field(..., pattern=r"^[a-fA-F0-9]{24}$")
 
 class TodoUpdate(BaseModel):
     title: Optional[str] = Field(None, min_length=1, max_length=100)
     description: Optional[str] = Field(None, max_length=500)
     status: Optional[TodoStatus] = None
+
+    @field_validator("title", "status", mode="before")
+    @classmethod
+    def reject_null_required_fields(cls, value: object) -> object:
+        if value is None:
+            raise ValueError("This field cannot be null")
+        return value
 
 class TodoResponse(BaseModel):
     id: Optional[PyObjectId] = Field(alias="_id", default=None)
