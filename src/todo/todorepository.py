@@ -19,3 +19,14 @@ async def create_todo(
 ) -> dict[str, Any]:
     result = await database["todos"].insert_one(todo)
     return {"_id": result.inserted_id, **todo}
+
+
+async def update_todo(
+    database: AsyncDatabase, todo_id: ObjectId, changes: dict[str, Any]
+) -> dict[str, Any] | None:
+    result = await database["todos"].update_one(
+        {"_id": todo_id}, {"$set": changes}
+    )
+    if result.matched_count == 0:
+        return None
+    return await database["todos"].find_one({"_id": todo_id})
