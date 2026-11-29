@@ -10,3 +10,12 @@ from src.todo import todorepository
 
 async def list_todos(database: AsyncDatabase) -> list[dict[str, Any]]:
     return await todorepository.list_todos(database)
+
+
+async def create_todo(
+    database: AsyncDatabase, payload: TodoCreate
+) -> dict[str, Any]:
+    todo = payload.model_dump(mode="json", exclude={"user_id"})
+    todo["user_id"] = ObjectId(payload.user_id)
+    todo["created_at"] = datetime.now(timezone.utc)
+    return await todorepository.create_todo(database, todo)
