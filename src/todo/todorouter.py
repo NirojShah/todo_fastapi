@@ -16,3 +16,12 @@ DatabaseDep = Annotated[AsyncDatabase, Depends(getModel)]
 @router.get("/", response_model=list[TodoResponse])
 async def list_todos(database: DatabaseDep) -> list[TodoResponse]:
     return await todoservice.list_todos(database)
+
+
+@router.post(
+    "/", response_model=TodoResponse, status_code=status.HTTP_201_CREATED
+)
+async def create_todo(
+    payload: TodoCreate, database: DatabaseDep
+) -> TodoResponse:
+    return await todoservice.create_todo(database, payload)
