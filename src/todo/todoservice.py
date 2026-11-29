@@ -34,3 +34,7 @@ async def update_todo(
     return await todorepository.update_todo(
         database, ObjectId(todo_id), changes
     )
+
+
+async def delete_todo(database: AsyncDatabase, todo_id: str) -> bool:
+    return await todorepository.delete_todo(database, ObjectId(todo_id))
