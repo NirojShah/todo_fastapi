@@ -54,3 +54,15 @@ async def update_todo(
             status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found"
         )
     return todo
+
+
+@router.delete(
+    "/{todo_id}", status_code=status.HTTP_204_NO_CONTENT, response_model=None
+)
+async def delete_todo(todo_id: TodoId, database: DatabaseDep) -> Response:
+    deleted = await todoservice.delete_todo(database, todo_id)
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found"
+        )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
