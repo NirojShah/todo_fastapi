@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock, patch
 from fastapi.routing import APIRoute
 
 import main
+from src.model.todomodel import TodoCreate
 from src.todo import todorouter
 
 
@@ -41,6 +42,27 @@ class TodoRouteTests(unittest.IsolatedAsyncioTestCase):
         list_todos.assert_awaited_once_with(database)
         self.assert_route_registered(
             todorouter.list_todos, "/todos/", "GET"
+        )
+
+    async def test_create_todo_returns_service_result(self) -> None:
+        database = object()
+        payload = TodoCreate(
+            title="New todo",
+            user_id="0123456789abcdef01234567",
+        )
+        expected = {"title": payload.title}
+
+        with patch(
+            "src.todo.todorouter.todoservice.create_todo",
+            new_callable=AsyncMock,
+            return_value=expected,
+        ) as create_todo:
+            result = await todorouter.create_todo(payload, database)
+
+        self.assertEqual(result, expected)
+        create_todo.assert_awaited_once_with(database, payload)
+        self.assert_route_registered(
+            todorouter.create_todo, "/todos/", "POST", status_code=201
         )
 
 
