@@ -158,6 +158,41 @@ class TodoRouteTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(raised.exception.status_code, 404)
         self.assertEqual(raised.exception.detail, "Todo not found")
 
+    async def test_delete_todo_returns_no_content_response(self) -> None:
+        database = object()
+        todo_id = "0123456789abcdef01234567"
+
+        with patch(
+            "src.todo.todorouter.todoservice.delete_todo",
+            new_callable=AsyncMock,
+            return_value=True,
+        ) as delete_todo:
+            response = await todorouter.delete_todo(todo_id, database)
+
+        self.assertEqual(response.status_code, 204)
+        delete_todo.assert_awaited_once_with(database, todo_id)
+        self.assert_route_registered(
+            todorouter.delete_todo,
+            "/todos/{todo_id}",
+            "DELETE",
+            status_code=204,
+        )
+
+    async def test_delete_todo_raises_404_when_missing(self) -> None:
+        database = object()
+        todo_id = "0123456789abcdef01234567"
+
+        with patch(
+            "src.todo.todorouter.todoservice.delete_todo",
+            new_callable=AsyncMock,
+            return_value=False,
+        ):
+            with self.assertRaises(HTTPException) as raised:
+                await todorouter.delete_todo(todo_id, database)
+
+        self.assertEqual(raised.exception.status_code, 404)
+        self.assertEqual(raised.exception.detail, "Todo not found")
+
 
 if __name__ == "__main__":
     unittest.main()
