@@ -5,7 +5,7 @@ from fastapi import HTTPException
 from fastapi.routing import APIRoute
 
 import main
-from src.model.todomodel import TodoCreate
+from src.model.todomodel import TodoCreate, TodoUpdate
 from src.todo import todorouter
 
 
@@ -95,6 +95,65 @@ class TodoRouteTests(unittest.IsolatedAsyncioTestCase):
         ):
             with self.assertRaises(HTTPException) as raised:
                 await todorouter.read_todo(todo_id, database)
+
+        self.assertEqual(raised.exception.status_code, 404)
+        self.assertEqual(raised.exception.detail, "Todo not found")
+
+    async def test_update_todo_returns_service_result(self) -> None:
+        database = object()
+        todo_id = "0123456789abcdef01234567"
+        payload = TodoUpdate(title="Updated todo")
+        expected = {"title": payload.title}
+
+        with patch(
+            "src.todo.todorouter.todoservice.update_todo",
+            new_callable=AsyncMock,
+            return_value=expected,
+        ) as update_todo:
+            result = await todorouter.update_todo(
+                todo_id, payload, database
+            )
+
+        self.assertEqual(result, expected)
+        update_todo.assert_awaited_once_with(database, todo_id, payload)
+        self.assert_route_registered(
+            todorouter.update_todo, "/todos/{todo_id}", "PATCH"
+        )
+
+    async def test_update_todo_rejects_empty_payload(self) -> None:
+        database = object()
+        todo_id = "0123456789abcdef01234567"
+
+        with patch(
+            "src.todo.todorouter.todoservice.update_todo",
+            new_callable=AsyncMock,
+        ) as update_todo:
+            with self.assertRaises(HTTPException) as raised:
+                await todorouter.update_todo(
+                    todo_id, TodoUpdate(), database
+                )
+
+        self.assertEqual(raised.exception.status_code, 400)
+        self.assertEqual(
+            raised.exception.detail,
+            "At least one field must be provided",
+        )
+        update_todo.assert_not_awaited()
+
+    async def test_update_todo_raises_404_when_missing(self) -> None:
+        database = object()
+        todo_id = "0123456789abcdef01234567"
+        payload = TodoUpdate(title="Updated todo")
+
+        with patch(
+            "src.todo.todorouter.todoservice.update_todo",
+            new_callable=AsyncMock,
+            return_value=None,
+        ):
+            with self.assertRaises(HTTPException) as raised:
+                await todorouter.update_todo(
+                    todo_id, payload, database
+                )
 
         self.assertEqual(raised.exception.status_code, 404)
         self.assertEqual(raised.exception.detail, "Todo not found")
